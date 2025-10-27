@@ -34,11 +34,12 @@ module EventSystem
       #   - limit: [Integer] Limit number of results
       # @return [Array<EventSystem::Event>] Matching events
       def query(options = {})
-        events = @events.dup
-
-        # Filter by session if specified
+        # Use session-specific events by default, or global events if no session specified
         if options[:session_id]
           events = @sessions[options[:session_id]] || []
+        else
+          # For backward compatibility, use global events when no session specified
+          events = @events.dup
         end
 
         # Filter by type
@@ -100,6 +101,7 @@ module EventSystem
       def create_session(session_id = nil)
         session_id ||= Time.now.strftime("%Y%m%d_%H%M%S")
         @sessions[session_id] = []
+        @current_session = session_id
         session_id
       end
 
