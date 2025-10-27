@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Timeline - 20251027_151802</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; }
+        .stats { display: flex; justify-content: space-around; margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 5px; }
+        .stat { text-align: center; }
+        .stat-number { font-size: 2em; font-weight: bold; color: #007bff; }
+        .stat-label { color: #666; }
+        .timeline { position: relative; }
+        .timeline-item { margin: 20px 0; padding: 15px; border-left: 4px solid #007bff; background: #f8f9fa; border-radius: 0 5px 5px 0; }
+        .timeline-item:hover { background: #e9ecef; }
+        .event-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .event-type { font-weight: bold; color: #007bff; font-size: 1.1em; }
+        .event-time { color: #666; font-size: 0.9em; }
+        .event-source { color: #28a745; font-weight: 500; }
+        .event-data { background: white; padding: 10px; border-radius: 3px; margin-top: 10px; font-family: monospace; font-size: 0.9em; }
+        .event-id { color: #6c757d; font-size: 0.8em; }
+        .filter-controls { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; }
+        .filter-controls input, .filter-controls select { margin: 0 10px; padding: 5px; }
+        .no-events { text-align: center; color: #666; font-style: italic; padding: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Event Timeline</h1>
+            <p>Session: 20251027_151802</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Total Events</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Event Types</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Sources</div>
+            </div>
+        </div>
+
+        <div class="filter-controls">
+            <label>Filter by type:</label>
+            <select id="typeFilter">
+                <option value="">All Types</option>
+                <option value="user_created">user_created</option><option value="order_placed">order_placed</option><option value="payment_received">payment_received</option>
+            </select>
+            <label>Search:</label>
+            <input type="text" id="searchFilter" placeholder="Search events...">
+        </div>
+
+        <div class="timeline" id="timeline">
+            <div class="timeline-item">
+    <div class="event-header">
+        <span class="event-type">user_created</span>
+        <span class="event-time">2025-10-27 15:18:02.333</span>
+    </div>
+    <div class="event-source">Source: UserService</div>
+    <div class="event-data">{
+  "user_id": 123,
+  "name": "John Doe"
+}</div>
+    <div class="event-id">ID: ac90fa0e-e1c1-4904-862c-c23f248a4bd0</div>
+</div>
+<div class="timeline-item">
+    <div class="event-header">
+        <span class="event-type">order_placed</span>
+        <span class="event-time">2025-10-27 15:18:02.333</span>
+    </div>
+    <div class="event-source">Source: OrderService</div>
+    <div class="event-data">{
+  "order_id": 456,
+  "amount": 99.99
+}</div>
+    <div class="event-id">ID: c118793c-d13d-4b5a-996b-d81ffefe3ce1</div>
+</div>
+<div class="timeline-item">
+    <div class="event-header">
+        <span class="event-type">payment_received</span>
+        <span class="event-time">2025-10-27 15:18:02.333</span>
+    </div>
+    <div class="event-source">Source: PaymentService</div>
+    <div class="event-data">{
+  "payment_id": 789,
+  "amount": 99.99
+}</div>
+    <div class="event-id">ID: 7aa9eafb-b029-4c4c-8bb0-7e39c9a18a2e</div>
+</div>
+
+        </div>
+    </div>
+
+    <script>
+        const events = [{"id":"ac90fa0e-e1c1-4904-862c-c23f248a4bd0","type":"user_created","timestamp":"2025-10-27T15:18:02.333Z","source":"UserService","data":{"user_id":123,"name":"John Doe"}},{"id":"c118793c-d13d-4b5a-996b-d81ffefe3ce1","type":"order_placed","timestamp":"2025-10-27T15:18:02.333Z","source":"OrderService","data":{"order_id":456,"amount":99.99}},{"id":"7aa9eafb-b029-4c4c-8bb0-7e39c9a18a2e","type":"payment_received","timestamp":"2025-10-27T15:18:02.333Z","source":"PaymentService","data":{"payment_id":789,"amount":99.99}}];
+        
+        function filterEvents() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+            const timeline = document.getElementById('timeline');
+            
+            const filteredEvents = events.filter(event => {
+                const typeMatch = !typeFilter || event.type === typeFilter;
+                const searchMatch = !searchFilter || 
+                    event.type.toLowerCase().includes(searchFilter) ||
+                    event.source.toLowerCase().includes(searchFilter) ||
+                    JSON.stringify(event.data).toLowerCase().includes(searchFilter);
+                return typeMatch && searchMatch;
+            });
+            
+            timeline.innerHTML = filteredEvents.length === 0 ? 
+                '<div class="no-events">No events match the current filters</div>' :
+                filteredEvents.map(event => generateEventHTML(event)).join('');
+        }
+        
+        function generateEventHTML(event) {
+            return `
+                <div class="timeline-item">
+                    <div class="event-header">
+                        <span class="event-type">${event.type}</span>
+                        <span class="event-time">${new Date(event.timestamp).toLocaleString()}</span>
+                    </div>
+                    <div class="event-source">Source: ${event.source}</div>
+                    <div class="event-data">${JSON.stringify(event.data, null, 2)}</div>
+                    <div class="event-id">ID: ${event.id}</div>
+                </div>
+            `;
+        }
+        
+        document.getElementById('typeFilter').addEventListener('change', filterEvents);
+        document.getElementById('searchFilter').addEventListener('input', filterEvents);
+    </script>
+</body>
+</html>

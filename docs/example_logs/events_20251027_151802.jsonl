@@ -1,0 +1,3 @@
+{"id":"ac90fa0e-e1c1-4904-862c-c23f248a4bd0","type":"user_created","source":"UserService","timestamp":"2025-10-27T15:18:02.333Z","data":{"user_id":123,"name":"John Doe"}}
+{"id":"c118793c-d13d-4b5a-996b-d81ffefe3ce1","type":"order_placed","source":"OrderService","timestamp":"2025-10-27T15:18:02.333Z","data":{"order_id":456,"amount":99.99}}
+{"id":"7aa9eafb-b029-4c4c-8bb0-7e39c9a18a2e","type":"payment_received","source":"PaymentService","timestamp":"2025-10-27T15:18:02.333Z","data":{"payment_id":789,"amount":99.99}}

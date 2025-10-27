@@ -1,0 +1,139 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/event_system'
+require 'optparse'
+
+class EventSystemCLI
+  def initialize
+    @options = {}
+    @parser = OptionParser.new do |opts|
+      opts.banner = "Usage: event_system [options] command"
+      
+      opts.on("-s", "--storage TYPE", "Storage type (memory, file)") do |type|
+        @options[:storage_type] = type.to_sym
+      end
+      
+      opts.on("-d", "--directory DIR", "Directory for file storage") do |dir|
+        @options[:storage_options] ||= {}
+        @options[:storage_options][:directory] = dir
+      end
+      
+      opts.on("-v", "--verbose", "Verbose output") do
+        @options[:verbose] = true
+      end
+      
+      opts.on("-h", "--help", "Show this help message") do
+        puts opts
+        exit
+      end
+    end
+  end
+
+  def run(args)
+    @parser.parse!(args)
+    
+    command = args.shift
+    case command
+    when "visualize"
+      visualize_command(args)
+    when "stats"
+      stats_command(args)
+    when "list"
+      list_command(args)
+    when "query"
+      query_command(args)
+    else
+      puts "Unknown command: #{command}"
+      puts "Available commands: visualize, stats, list, query"
+      exit 1
+    end
+  end
+
+  private
+
+  def create_manager
+    config = {
+      storage_type: @options[:storage_type] || :file,
+      storage_options: @options[:storage_options] || { directory: "event_logs" }
+    }
+    
+    EventSystem.create_manager(config)
+  end
+
+  def visualize_command(args)
+    manager = create_manager
+    session_id = args[0]
+    output_file = args[1]
+    
+    generator = EventSystem::Visualization::TimelineGenerator.new(manager.storage)
+    output_path = generator.generate_timeline(session_id, output_file)
+    
+    if output_path
+      puts "Timeline generated: #{output_path}"
+    else
+      puts "No events found for visualization"
+      exit 1
+    end
+  end
+
+  def stats_command(args)
+    manager = create_manager
+    stats = manager.stats
+    
+    puts "Event System Statistics:"
+    puts "========================"
+    puts "Storage: #{stats[:storage][:type]}"
+    puts "Sessions: #{stats[:storage][:sessions]}"
+    puts "Subscribers: #{stats[:subscribers].values.sum}"
+    puts
+    puts "Event types:"
+    stats[:subscribers].each do |type, count|
+      puts "  #{type}: #{count} subscribers"
+    end
+  end
+
+  def list_command(args)
+    manager = create_manager
+    sessions = manager.storage.list_sessions
+    
+    puts "Available Sessions:"
+    puts "==================="
+    if sessions.empty?
+      puts "No sessions found"
+    else
+      sessions.each do |session|
+        events = manager.storage.load_session(session)
+        puts "#{session} (#{events.length} events)"
+      end
+    end
+  end
+
+  def query_command(args)
+    manager = create_manager
+    session_id = args[0]
+    event_type = args[1]
+    
+    options = {}
+    options[:session_id] = session_id if session_id
+    options[:type] = event_type if event_type
+    
+    events = manager.query_events(options)
+    
+    puts "Query Results (#{events.length} events):"
+    puts "======================================"
+    events.each do |event|
+      puts "[#{event.timestamp}] #{event.type} from #{event.source_to_string}"
+      if @options[:verbose]
+        puts "  Data: #{event.data}"
+        puts "  ID: #{event.id}"
+        puts
+      end
+    end
+  end
+end
+
+if __FILE__ == $0
+  cli = EventSystemCLI.new
+  cli.run(ARGV)
+end
