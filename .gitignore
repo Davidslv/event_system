@@ -6,3 +6,6 @@
 /pkg/
 /spec/reports/
 /tmp/
+event_logs/
+event_visualizations/
+.rspec_status

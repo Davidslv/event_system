@@ -42,7 +42,7 @@ module EventSystem
         sessions = @storage.list_sessions
         return nil if sessions.empty?
 
-        sessions.sort.last
+        sessions.max
       end
 
       # Generate a summary of events by type
